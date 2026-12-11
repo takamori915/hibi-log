@@ -1,6 +1,6 @@
 // API の呼び出し先。スマホアプリ化などで別サーバーにする場合はここを変える。
 const API = localStorage.getItem("apiBase") ?? "";
-const token = localStorage.getItem("apiToken");
+let token = localStorage.getItem("apiToken");
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const yen = (n) => "¥" + Number(n).toLocaleString("ja-JP");
@@ -12,8 +12,30 @@ async function api(path, opts = {}) {
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { await askLogin(token ? "合言葉が違います" : ""); return api(path, opts); }
   if (!res.ok) throw new Error(data.error ?? `HTTP ${res.status}`);
   return data;
+}
+
+// ---------- ログイン（合言葉） ----------
+let loginWait = null;
+function askLogin(msg) {
+  if (!loginWait) {
+    $("#loginMsg").textContent = msg;
+    $("#login").hidden = false;
+    $("#pass").focus();
+    loginWait = new Promise((resolve) => {
+      $("#loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        token = $("#pass").value.trim();
+        localStorage.setItem("apiToken", token);
+        $("#login").hidden = true;
+        loginWait = null;
+        resolve();
+      };
+    });
+  }
+  return loginWait;
 }
 
 // ---------- 画面切り替え ----------
@@ -162,5 +184,8 @@ $("#txList").addEventListener("click", async (e) => {
   const li = e.target.closest("li[data-id]");
   if (li && e.target.matches(".del") && confirm("削除しますか？")) { await api(`/api/transactions/${li.dataset.id}`, { method: "DELETE" }); loadMoney(); }
 });
+
+// 起動時に合言葉が必要か確認
+api("/api/todos?status=open").catch(() => {});
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

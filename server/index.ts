@@ -1,16 +1,24 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
+import { timingSafeEqual } from "node:crypto";
 import { todos, notes, money } from "./store.ts";
 import { chat } from "./chat.ts";
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 
-// 任意の簡易認証: APP_TOKEN を設定すると /api に Bearer トークンが必要になる（外部公開時用）
+// 簡易認証: APP_TOKEN（合言葉）を設定すると /api に Bearer トークンが必要になる
 const TOKEN = process.env.APP_TOKEN;
+if (!TOKEN && (process.env.RENDER || process.env.REQUIRE_TOKEN)) {
+  // 公開環境で合言葉なしだと、誰でもあなたの API キーで AI を使えてしまうため起動しない
+  console.error("APP_TOKEN（合言葉）が設定されていません。公開環境では必須です。");
+  process.exit(1);
+}
+const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+app.get("/healthz", (_req, res) => res.send("ok"));
 app.use("/api", (req, res, next) => {
-  if (!TOKEN || req.headers.authorization === `Bearer ${TOKEN}`) return next();
-  res.status(401).json({ error: "unauthorized" });
+  if (!TOKEN || same(req.headers.authorization ?? "", `Bearer ${TOKEN}`)) return next();
+  res.status(401).json({ error: "合言葉が違います" });
 });
 
 const num = (v: string) => Number.parseInt(v, 10);

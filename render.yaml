@@ -1,0 +1,16 @@
+# Render に GitHub から公開するための設定（Blueprint）
+services:
+  - type: web
+    name: hibi-log
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ANTHROPIC_API_KEY
+        sync: false   # 公開時に入力（GitHub には置かない）
+      - key: APP_TOKEN
+        sync: false   # ログイン用の合言葉。公開時に入力

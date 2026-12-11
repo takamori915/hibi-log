@@ -45,6 +45,15 @@
   <button data-view="notes">📝<span>メモ</span></button>
   <button data-view="money">💴<span>家計簿</span></button>
 </nav>
+<div id="login" hidden>
+  <form id="loginForm">
+    <h2>日々ログ</h2>
+    <p>合言葉を入力してください</p>
+    <input id="pass" type="password" autocomplete="current-password" required>
+    <p id="loginMsg" class="loginMsg"></p>
+    <button>はじめる</button>
+  </form>
+</div>
 <script src="app.js" type="module"></script>
 </body>
 </html>

@@ -40,6 +40,19 @@ npm run dev
 
 音声入力（🎤）は Chrome / Safari などで使えます。
 
+## インターネットに公開する（Render）
+
+GitHub のこのリポジトリから、Render の無料プランでそのまま公開できます（設定は `render.yaml`）。
+
+1. [Render](https://render.com) に GitHub アカウントでサインアップ
+2. 次のボタンを押す → [Deploy to Render](https://render.com/deploy?repo=https://github.com/takamori915/hibi-log)
+3. 入力欄に `ANTHROPIC_API_KEY`（Claude の API キー）と `APP_TOKEN`（ログイン用の合言葉。自分で決める）を入れて「Deploy」
+4. 数分後に表示される `https://hibi-log-xxxx.onrender.com` を開き、合言葉を入れて使う
+
+公開環境では合言葉なしだと起動しないようにしてあります（他人にあなたの API キーで AI を使われないため）。
+
+**無料プランの注意**: 15分ほど使わないと停止し、次に開くとき起動に1分ほどかかります。また無料プランはデータの保存先が一時的なので、再起動や更新のたびに登録したデータが消えます。動作確認用と考えてください。本格的に使うときは有料ディスクや外部データベースに切り替えます。
+
 ## 設定（環境変数）
 
 | 変数 | 内容 | 既定 |

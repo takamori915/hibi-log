@@ -1,5 +1,5 @@
 // 画面ファイルだけキャッシュ（データは常にサーバーから取得）
-const CACHE = "hibi-log-v1";
+const CACHE = "hibi-log-v2";
 const ASSETS = ["/", "/index.html", "/style.css", "/app.js", "/manifest.webmanifest", "/icon.svg"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))));
