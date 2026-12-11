@@ -10,6 +10,8 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      - key: CLAUDE_MODEL
+        value: claude-haiku-5-5   # 安いモデルで試す。より賢くするなら claude-opus-5-5
       - key: ANTHROPIC_API_KEY
         sync: false   # 公開時に入力（GitHub には置かない）
       - key: APP_TOKEN

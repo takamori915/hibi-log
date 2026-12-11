@@ -8,6 +8,8 @@ const client = new Anthropic();
 const MODEL = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
 const TZ = process.env.TZ_NAME ?? "Asia/Tokyo";
 const MAX_STEPS = 12;
+// 拒否時に別モデルで続ける仕組み（fallbacks）は対応モデルだけに付ける（Haiku は非対応）
+const SUPPORTS_FALLBACK = /^claude-(opus-5|fable-5|sonnet-5-5)/.test(MODEL);
 
 const SYSTEM = `あなたは日常生活を支える個人アシスタントです。ユーザーの ToDo・メモ・入出金（家計簿）をツールで管理します。
 - ユーザーが予定・やること・覚えておきたいこと・お金の出入りを話したら、該当するツールで登録する。
@@ -51,8 +53,7 @@ export async function chat(conversationId: string | undefined, userText: string)
       tools: toolDefs,
       thinking: { type: "adaptive" },
       output_config: { effort: "medium" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      ...(SUPPORTS_FALLBACK ? { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const } : {}),
       messages,
     });
     messages.push({ role: "assistant", content: res.content as any });
